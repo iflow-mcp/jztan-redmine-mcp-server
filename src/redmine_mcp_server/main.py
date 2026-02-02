@@ -48,13 +48,19 @@ def main():
     server_version = get_version()
     logger.info(f"Redmine MCP Server v{server_version}")
 
-    # Configure FastMCP settings for streamable HTTP transport
-    mcp.settings.host = os.getenv("SERVER_HOST", "127.0.0.1")
-    mcp.settings.port = int(os.getenv("SERVER_PORT", "8000"))
-    mcp.settings.stateless_http = True  # Enable stateless mode
-
-    # Run with streamable HTTP transport
-    mcp.run(transport="streamable-http")
+    # Check if HTTP transport is configured
+    transport_type = os.getenv("MCP_TRANSPORT", "stdio")
+    
+    if transport_type == "http":
+        # Configure FastMCP settings for streamable HTTP transport
+        mcp.settings.host = os.getenv("SERVER_HOST", "127.0.0.1")
+        mcp.settings.port = int(os.getenv("SERVER_PORT", "8000"))
+        mcp.settings.stateless_http = True  # Enable stateless mode
+        # Run with streamable HTTP transport
+        mcp.run(transport="streamable-http")
+    else:
+        # Run with stdio transport (default for uvx/npx)
+        mcp.run(transport="stdio")
 
 
 if __name__ == "__main__":
